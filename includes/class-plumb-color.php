@@ -35,15 +35,25 @@ class Plumb_Color {
 	/**
 	 * Finds literal colors embedded in a longer string, such as a gradient.
 	 *
-	 * @param string $value Raw attribute value.
+	 * @param string $value  Raw attribute value.
+	 * @param bool   $strict Skip 3 and 4 digit hex, which in HTML is often a link anchor such as "#add".
 	 * @return string[]
 	 */
-	public static function find_embedded( $value ) {
+	public static function find_embedded( $value, $strict = false ) {
 		if ( ! is_string( $value ) || false !== strpos( $value, '$variable(' ) ) {
 			return array();
 		}
 		preg_match_all( self::EMBEDDED_COLOR_REGEX, $value, $matches );
-		return array_values( array_filter( $matches[0], array( __CLASS__, 'parse' ) ) );
+		$colors = array_filter( $matches[0], array( __CLASS__, 'parse' ) );
+		if ( $strict ) {
+			$colors = array_filter(
+				$colors,
+				static function ( $c ) {
+					return '#' !== $c[0] || in_array( strlen( $c ), array( 7, 9 ), true );
+				}
+			);
+		}
+		return array_values( $colors );
 	}
 
 	/**

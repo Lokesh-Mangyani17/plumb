@@ -156,9 +156,10 @@ class Plumb_Block_Scanner {
 			return;
 		}
 
-		// Colors inside gradients, shadows or custom CSS: reported, not swapped.
-		if ( $color_path || 1 === preg_match( '/gradient|shadow|css|style/i', $path_text ) ) {
-			foreach ( Plumb_Color::find_embedded( $node ) as $color ) {
+		// Colors inside gradients, shadows, custom CSS or Code modules: reported, not swapped.
+		$is_code = 'divi/code' === $token['name'] && 'content' === reset( $path );
+		if ( $color_path || $is_code || 1 === preg_match( '/gradient|shadow|css|style/i', $path_text ) ) {
+			foreach ( Plumb_Color::find_embedded( $node, $is_code ) as $color ) {
 				$result['findings'][] = self::finding( 'embedded', $color, $node, $path, $token, $palette );
 			}
 		}

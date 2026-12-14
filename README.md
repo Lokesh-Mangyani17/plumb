@@ -9,7 +9,7 @@ A design-system linter for Divi 5. This prototype proves the risky part: reading
 - For each one it shows the closest **global color** and how close it is: exact, near (hard to see), or not close (the color will visibly change).
 - **Swap** replaces that one value with a link to the global color, the same `$variable(...)$` reference Divi 5 writes when you pick a global color in the builder.
 - **Undo last swap** puts the page back. Every swap also creates a normal WordPress revision.
-- Colors inside custom CSS are listed but never changed.
+- Colors inside custom CSS and Code modules are listed but never changed.
 
 ## How the swap stays safe
 
@@ -53,8 +53,12 @@ Use a **staging or local copy**, not a live site.
 
 - One page at a time, one swap at a time.
 - Colors stored in presets, Theme Builder templates and global modules are not scanned yet.
-- Colors inside custom CSS are listed only.
-- Where Divi stores global colors was taken from community research of Divi 5.13 (`et_divi` option, `et_global_data > global_colors`). If the "Global colors found" list is empty on your site, tell me your Divi version.
+- Colors inside custom CSS and Code modules are listed only.
+
+## Verified on a real Divi 5.13.1 site
+
+- Global colors are read from `et_divi > et_global_data > global_colors`, plus Divi's five built-in customizer colors (`gcid-primary-color`, `gcid-secondary-color`, `gcid-heading-color`, `gcid-body-color`, `gcid-link-color`).
+- After a swap, Divi renders the module with `var(--gcid-...)`, the Visual Builder opens cleanly and shows the value as a linked chip, and saving in the builder keeps the exact reference Plumb wrote.
 
 ## Development
 

@@ -52,6 +52,13 @@ class Plumb_Global_Colors {
 			$map[ $id ] = $record;
 		}
 
+		// Divi's five built-in colors come from the theme customizer, not from the global colors list.
+		foreach ( self::read_customizer() as $id => $record ) {
+			if ( ! isset( $map[ $id ] ) ) {
+				$map[ $id ] = $record;
+			}
+		}
+
 		$colors = array();
 		foreach ( $map as $id => $record ) {
 			if ( isset( $record['status'] ) && 'active' !== $record['status'] ) {
@@ -64,7 +71,7 @@ class Plumb_Global_Colors {
 			}
 			$colors[] = array(
 				'id'     => $id,
-				'label'  => isset( $record['label'] ) && '' !== $record['label'] ? (string) $record['label'] : $id,
+				'label'  => isset( $record['label'] ) && '' !== $record['label'] ? (string) $record['label'] : __( 'Unnamed color', 'plumb' ),
 				'value'  => $value,
 				'parsed' => $parsed,
 				'hex'    => Plumb_Color::to_hex( $parsed ),
@@ -157,6 +164,41 @@ class Plumb_Global_Colors {
 			$colors = json_decode( $colors, true );
 		}
 		return is_array( $colors ) ? $colors : array();
+	}
+
+	/**
+	 * Reads Divi's built-in customizer colors (Primary, Secondary, Heading, Body, Link).
+	 *
+	 * Divi 5 exposes these as gcid-primary-color and friends, backed by theme options.
+	 *
+	 * @return array[] Records keyed by global color id.
+	 */
+	private static function read_customizer() {
+		$options = get_option( 'et_divi', array() );
+		$options = is_array( $options ) ? $options : array();
+		$colors  = array(
+			'gcid-primary-color'   => array( 'accent_color', '#2ea3f2', __( 'Primary Color', 'plumb' ) ),
+			'gcid-secondary-color' => array( 'secondary_accent_color', '#2ea3f2', __( 'Secondary Color', 'plumb' ) ),
+			'gcid-heading-color'   => array( 'header_color', '#666666', __( 'Heading Text Color', 'plumb' ) ),
+			'gcid-body-color'      => array( 'font_color', '#666666', __( 'Body Text Color', 'plumb' ) ),
+			'gcid-link-color'      => array( 'link_color', '#2ea3f2', __( 'Link Color', 'plumb' ) ),
+		);
+
+		$records = array();
+		foreach ( $colors as $id => $def ) {
+			list( $key, $fallback, $label ) = $def;
+			if ( function_exists( 'et_get_option' ) ) {
+				$value = et_get_option( $key, $fallback );
+			} else {
+				$value = isset( $options[ $key ] ) ? $options[ $key ] : $fallback;
+			}
+			$records[ $id ] = array(
+				'color'  => is_string( $value ) && '' !== $value ? $value : $fallback,
+				'label'  => $label,
+				'status' => 'active',
+			);
+		}
+		return $records;
 	}
 
 	/**

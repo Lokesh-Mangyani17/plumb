@@ -3,7 +3,7 @@
  * Plugin Name:       Plumb (prototype)
  * Plugin URI:        https://github.com/Lokesh-Mangyani17/plumb
  * Description:       Finds hardcoded colors in a Divi 5 page, suggests the closest global color, and swaps one value safely. Prototype.
- * Version:           0.1.0
+ * Version:           0.1.1
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            Lokesh Mangyani
@@ -16,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'PLUMB_VERSION', '0.1.0' );
+define( 'PLUMB_VERSION', '0.1.1' );
 define( 'PLUMB_DIR', plugin_dir_path( __FILE__ ) );
 
 require_once PLUMB_DIR . 'includes/class-plumb-color.php';

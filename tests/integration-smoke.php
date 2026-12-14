@@ -25,12 +25,14 @@ $ref = static function ( $id ) {
 update_option(
 	'et_divi',
 	array(
+		'font_color'     => '#123123',
 		'et_global_data' => array(
 			'global_colors' => array(
 				'gcid-primary-color'   => array( 'color' => '#2ea3f2', 'status' => 'active', 'label' => 'Primary', 'id' => 'gcid-primary-color' ),
 				'gcid-heading-color'   => array( 'color' => '#333333', 'status' => 'active', 'label' => 'Heading' ),
 				'gcid-alias'           => array( 'color' => $ref( 'gcid-primary-color' ), 'status' => 'active', 'label' => 'Alias of primary' ),
 				'gcid-old'             => array( 'color' => '#ff0000', 'status' => 'inactive', 'label' => 'Old red' ),
+				'gcid-nolabel'         => array( 'color' => '#00ff00', 'status' => 'active', 'label' => '' ),
 			),
 		),
 	)
@@ -55,7 +57,7 @@ $content = "<!-- wp:divi/placeholder -->\n"
 	. $block(
 		'section',
 		json_decode( '{"module":{"decoration":{"background":{"desktop":{"value":{"color":"' . str_replace( '"', '\\"', $ref( 'gcid-primary-color' ) ) . '"}}}}},"builderVersion":"5.0.0"}' ),
-		$block( 'row', json_decode( '{"builderVersion":"5.0.0"}' ), $block( 'column', json_decode( '{"builderVersion":"5.0.0"}' ), $block( 'text', $text_attrs ) . "\n" . $block( 'button', $button_attrs ) ) )
+		$block( 'row', json_decode( '{"builderVersion":"5.0.0"}' ), $block( 'column', json_decode( '{"builderVersion":"5.0.0"}' ), $block( 'text', $text_attrs ) . "\n" . $block( 'button', $button_attrs ) . "\n" . $block( 'code', json_decode( '{"content":{"innerContent":{"desktop":{"value":"<style>:root{--brand:#2b0710;}</style><a href=\\"#add\\">x</a>"}}}}' ) ) ) )
 	)
 	. "\n<!-- /wp:divi/placeholder -->";
 
@@ -74,7 +76,11 @@ $ok( get_post_field( 'post_content', $post_id, 'raw' ) === $content, 'seed conte
 // Palette.
 $palette = new Plumb_Global_Colors();
 $ids     = wp_list_pluck( $palette->all(), 'id' );
-$ok( array( 'gcid-primary-color', 'gcid-heading-color', 'gcid-alias' ) === $ids, 'palette: active colors only, alias resolved (' . implode( ',', $ids ) . ')' );
+sort( $ids );
+$ok( array( 'gcid-alias', 'gcid-body-color', 'gcid-heading-color', 'gcid-link-color', 'gcid-nolabel', 'gcid-primary-color', 'gcid-secondary-color' ) === $ids, 'palette: active colors + built-in customizer colors (' . implode( ',', $ids ) . ')' );
+$ok( '#123123' === $palette->get( 'gcid-body-color' )['hex'], 'palette: body color read from theme options' );
+$ok( '#333333' === $palette->get( 'gcid-heading-color' )['hex'], 'palette: stored record wins over customizer default' );
+$ok( 'Unnamed color' === $palette->get( 'gcid-nolabel' )['label'], 'palette: unnamed color gets a readable label' );
 $ok( '#2ea3f2' === $palette->get( 'gcid-alias' )['hex'], 'palette: alias resolves to primary hex' );
 
 // Scan.
@@ -89,6 +95,7 @@ echo '  findings: ' . implode( "\n            ", $rows ) . "\n";
 $ok( 2 === $scan['references'], 'scan: counts 2 global references, got ' . $scan['references'] );
 $ok( 3 === count( array_filter( $rows, static function ( $r ) { return 0 === strpos( $r, 'hardcoded' ); } ) ), 'scan: 3 hardcoded (bg, font, gradient stop)' );
 $ok( 1 === count( array_filter( $rows, static function ( $r ) { return 0 === strpos( $r, 'embedded:#abcdef' ); } ) ), 'scan: custom CSS color reported as embedded' );
+$ok( 1 === count( array_filter( $rows, static function ( $r ) { return 0 === strpos( $r, 'embedded:#2b0710@divi/code' ); } ) ), 'scan: color inside a Code module reported' );
 $ok( 0 === count( array_filter( $rows, static function ( $r ) { return false !== strpos( $r, '#add' ); } ) ), 'scan: "#add" link anchor ignored' );
 
 $bg = null;
